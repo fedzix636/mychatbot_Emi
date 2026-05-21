@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MyChatbot</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<!-- ===== PANEL BOCZNY ===== -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <div class="bot-avatar-small">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <rect x="3" y="6" width="18" height="13" rx="3"/>
+        <circle cx="8.5" cy="12" r="1.5"/>
+        <circle cx="15.5" cy="12" r="1.5"/>
+        <path d="M9 3h6M12 3v3"/>
+        <path d="M7 19v2M17 19v2"/>
+      </svg>
+    </div>
+    <span class="sidebar-title">MyChatbot</span>
+  </div>
+
+  <nav class="sidebar-nav">
+    <button class="nav-btn active" onclick="showPanel('chat')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+      Czat
+    </button>
+    <button class="nav-btn" onclick="showPanel('settings')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+      Ustawienia
+    </button>
+    <button class="nav-btn" onclick="showPanel('help')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3M12 17h.01"/></svg>
+      Pomoc
+    </button>
+  </nav>
+
+  <div class="sidebar-footer">
+    <button class="clear-btn" onclick="clearHistory()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+      Wyczyść czat
+    </button>
+  </div>
+</aside>
+
+<!-- ===== HAMBURGER (MOBILE) ===== -->
+<button class="hamburger" onclick="toggleSidebar()" aria-label="Menu">
+  <span></span><span></span><span></span>
+</button>
+
+<!-- ===== GŁÓWNA ZAWARTOŚĆ ===== -->
+<main class="main">
+
+  <!-- PANEL: CZAT -->
+  <section class="panel" id="panel-chat">
+    <div class="chat-header">
+      <div class="bot-status">
+        <div class="status-dot"></div>
+        <span id="header-bot-name">Emi</span>
+      </div>
+      <span class="chat-subtitle">Gotowy do rozmowy</span>
+    </div>
+
+    <div class="messages-container" id="messages">
+      <!-- Wiadomość powitalna -->
+      <div class="message bot-message">
+        <div class="avatar bot-avatar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <rect x="3" y="6" width="18" height="13" rx="3"/>
+            <circle cx="8.5" cy="12" r="1.5"/>
+            <circle cx="15.5" cy="12" r="1.5"/>
+            <path d="M9 3h6M12 3v3"/>
+          </svg>
+        </div>
+        <div class="bubble">
+          <p>Cześć! Jestem <strong id="welcome-bot-name">Emi</strong> 👋</p>
+          <p>Możesz mnie zapytać o:</p>
+          <ul>
+            <li>🌍 Stolice krajów (np. "stolica Francji")</li>
+            <li>🔢 Obliczenia (np. "ile to 15 razy 7")</li>
+            <li>💬 Ciekawostki i rozmowę</li>
+            <li>💻 Informacje o technologii</li>
+          </ul>
+          <p>O co chcesz zapytać?</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="input-area">
+      <div class="input-wrapper">
+        <input
+          type="text"
+          id="user-input"
+          placeholder="Napisz wiadomość..."
+          autocomplete="off"
+          onkeydown="handleKeyDown(event)"
+        />
+        <button class="send-btn" onclick="sendMessage()" id="send-btn" aria-label="Wyślij">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+          </svg>
+        </button>
+      </div>
+      <p class="input-hint">Naciśnij Enter lub kliknij przycisk, aby wysłać</p>
+    </div>
+  </section>
+
+  <!-- PANEL: USTAWIENIA -->
+  <section class="panel hidden" id="panel-settings">
+    <div class="panel-header">
+      <h2>Ustawienia</h2>
+      <p>Dostosuj swojego chatbota</p>
+    </div>
+    <div class="settings-content">
+      <div class="setting-group">
+        <label for="bot-name-input">Nazwa bota</label>
+        <p class="setting-desc">Zmień jak chcesz nazywać swojego asystenta</p>
+        <div class="setting-row">
+          <input type="text" id="bot-name-input" placeholder="np. Max, Emi, Aria..." maxlength="20" />
+          <button class="save-btn" onclick="saveBotName()">Zapisz</button>
+        </div>
+        <p class="setting-hint" id="name-saved-msg" style="display:none; color: #4ade80;">✓ Nazwa zapisana!</p>
+      </div>
+
+      <div class="setting-group">
+        <label>Motyw</label>
+        <p class="setting-desc">Wybierz wygląd aplikacji</p>
+        <div class="theme-buttons">
+          <button class="theme-btn active" onclick="setTheme('dark')" id="btn-dark">🌙 Ciemny</button>
+          <button class="theme-btn" onclick="setTheme('light')" id="btn-light">☀️ Jasny</button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <label>O projekcie</label>
+        <p class="setting-desc">Informacje techniczne o tym chatbocie</p>
+        <div class="info-card">
+          <div class="info-row"><span>Backend</span><code>Python + Flask</code></div>
+          <div class="info-row"><span>Frontend</span><code>HTML + CSS + JS</code></div>
+          <div class="info-row"><span>Wersja</span><code>1.0.0</code></div>
+          <div class="info-row"><span>Pamięć</span><code>Sesja (50 wiadomości)</code></div>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <label>Podłącz prawdziwe AI</label>
+        <p class="setting-desc">Jak dodać Anthropic Claude API (następny krok)</p>
+        <div class="code-block">
+          <pre><code># W pliku app.py dodaj:
+import anthropic
+
+client = anthropic.Anthropic(api_key="TWÓJ_KLUCZ")
+
+def get_ai_response(message):
+    msg = client.messages.create(
+        model="claude-opus-4-5",
+        max_tokens=1024,
+        messages=[{"role":"user","content":message}]
+    )
+    return msg.content[0].text</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PANEL: POMOC -->
+  <section class="panel hidden" id="panel-help">
+    <div class="panel-header">
+      <h2>Pomoc</h2>
+      <p>Jak korzystać z chatbota</p>
+    </div>
+    <div class="help-content">
+      <div class="help-card">
+        <div class="help-icon">🔢</div>
+        <h3>Matematyka</h3>
+        <p>Możesz wpisywać działania matematyczne:</p>
+        <ul>
+          <li>"ile to 15 razy 7"</li>
+          <li>"25 + 37"</li>
+          <li>"100 / 4"</li>
+          <li>"oblicz 2^10"</li>
+        </ul>
+      </div>
+      <div class="help-card">
+        <div class="help-icon">🌍</div>
+        <h3>Wiedza ogólna</h3>
+        <ul>
+          <li>"stolica Polski"</li>
+          <li>"co to jest Python"</li>
+          <li>"ile planet ma Układ Słoneczny"</li>
+          <li>"najwyższa góra"</li>
+        </ul>
+      </div>
+      <div class="help-card">
+        <div class="help-icon">💬</div>
+        <h3>Rozmowa</h3>
+        <ul>
+          <li>"Cześć" / "Hej"</li>
+          <li>"Jak się masz"</li>
+          <li>"Powiedz mi ciekawostkę"</li>
+          <li>"Żart" / "Dowcip"</li>
+        </ul>
+      </div>
+      <div class="help-card">
+        <div class="help-icon">⚙️</div>
+        <h3>Jak rozwijać bota</h3>
+        <p>Edytuj plik <code>app.py</code> i dodaj nowe wpisy do słownika <code>KNOWLEDGE_BASE</code>:</p>
+        <div class="code-block small">
+          <pre><code>"twoje pytanie": "odpowiedź bota",</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- OVERLAY (mobile sidebar) -->
+<div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+<script src="/static/js/chat.js"></script>
+</body>
+</html>
